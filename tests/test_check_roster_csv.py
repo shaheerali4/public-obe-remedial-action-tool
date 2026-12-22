@@ -37,3 +37,8 @@ class RosterFormatTests(unittest.TestCase):
     def test_reordered_columns_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "first row must contain these columns in order"):
             self.check(HEADER.replace("S.No,Course Name", "Course Name,S.No") + RECORD)
+
+    def test_malformed_csv_reports_line(self):
+        invalid = RECORD.replace('"CLO1, CLO2"', '"CLO1, CLO2')
+        with self.assertRaisesRegex(ValueError, "CSV format error near line 2"):
+            self.check(HEADER + invalid)
