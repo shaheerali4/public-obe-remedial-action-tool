@@ -36,6 +36,8 @@ def count_valid_rows(path: Path) -> int:
                 for column, value in zip(COLUMNS, row):
                     if not value.strip():
                         raise ValueError(f"Line {reader.line_num}: {column} is blank.")
+                if any(not clo.strip() for clo in row[-1].split(",")):
+                    raise ValueError(f"Line {reader.line_num}: the CLO list contains an empty item.")
                 count += 1
             if not count:
                 raise ValueError("Add at least one student row below the header.")

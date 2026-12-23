@@ -42,3 +42,9 @@ class RosterFormatTests(unittest.TestCase):
         invalid = RECORD.replace('"CLO1, CLO2"', '"CLO1, CLO2')
         with self.assertRaisesRegex(ValueError, "CSV format error near line 2"):
             self.check(HEADER + invalid)
+
+    def test_clo_list_rejects_empty_items(self):
+        for clo_list in ("CLO1,", ",CLO2", "CLO1, ,CLO3"):
+            with self.subTest(clo_list=clo_list):
+                with self.assertRaisesRegex(ValueError, "Line 2: the CLO list contains an empty item"):
+                    self.check(HEADER + RECORD.replace("CLO1, CLO2", clo_list))
