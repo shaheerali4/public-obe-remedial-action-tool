@@ -42,6 +42,8 @@ def count_valid_rows(path: Path) -> int:
             if not count:
                 raise ValueError("Add at least one student row below the header.")
             return count
+        except UnicodeDecodeError as error:
+            raise ValueError("Save the roster as UTF-8 CSV and run the check again.") from error
         except csv.Error as error:
             raise ValueError(f"CSV format error near line {max(reader.line_num, 1)}: {error}") from error
 

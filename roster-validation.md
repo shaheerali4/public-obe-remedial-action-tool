@@ -8,4 +8,6 @@ python tools/check_roster_csv.py path/to/demo-roster.csv
 
 The checker reads UTF-8 CSV, including files with a BOM, and reports the first format problem it finds. Rows should have six nonempty fields. When a student needs to reassess multiple CLOs, put the comma-separated list in a single quoted cell. For example, use `"CLO1, CLO2"` and check for extra commas or blank items.
 
+If your spreadsheet app saved the roster in another encoding, export it again as CSV UTF-8 before running the checker.
+
 Use fictional records. The checker only verifies the CSV layout and cannot identify real student data or validate application-specific rules.

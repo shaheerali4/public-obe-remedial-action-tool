@@ -48,3 +48,10 @@ class RosterFormatTests(unittest.TestCase):
             with self.subTest(clo_list=clo_list):
                 with self.assertRaisesRegex(ValueError, "Line 2: the CLO list contains an empty item"):
                     self.check(HEADER + RECORD.replace("CLO1, CLO2", clo_list))
+
+    def test_non_utf8_roster_explains_how_to_export_it(self):
+        contents = HEADER + RECORD.replace("Example Student", "Stéphanie Demo")
+        self.assertEqual(self.check(contents), 1)
+        self.path.write_text(contents, encoding="utf-16")
+        with self.assertRaisesRegex(ValueError, "Save the roster as UTF-8 CSV"):
+            count_valid_rows(self.path)
