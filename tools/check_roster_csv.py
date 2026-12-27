@@ -21,6 +21,12 @@ def count_valid_rows(path: Path) -> int:
     with path.open(encoding="utf-8-sig", newline="") as file:
         reader = csv.reader(file, strict=True)
         try:
+            first_line = file.readline()
+            for separator, name in ((";", "semicolon"), ("\t", "tab")):
+                if tuple(next(csv.reader([first_line], delimiter=separator), ())) == COLUMNS:
+                    raise ValueError(f"The header uses a {name} separator. Export the roster as comma-separated CSV.")
+            file.seek(0)
+
             if tuple(next(reader, ())) != COLUMNS:
                 raise ValueError("The first row must contain these columns in order: " + ", ".join(COLUMNS))
 

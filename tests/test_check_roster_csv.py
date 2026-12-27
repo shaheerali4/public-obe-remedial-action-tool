@@ -55,3 +55,11 @@ class RosterFormatTests(unittest.TestCase):
         self.path.write_text(contents, encoding="utf-16")
         with self.assertRaisesRegex(ValueError, "Save the roster as UTF-8 CSV"):
             count_valid_rows(self.path)
+
+    def test_spreadsheet_delimiters_get_specific_export_guidance(self):
+        columns = HEADER.strip().split(",")
+        for separator, name in ((";", "semicolon"), ("\t", "tab")):
+            with self.subTest(separator=name):
+                quoted_header = separator.join(f'"{column}"' for column in columns) + "\n"
+                with self.assertRaisesRegex(ValueError, f"uses a {name} separator"):
+                    self.check(quoted_header)
