@@ -72,3 +72,9 @@ class RosterFormatTests(unittest.TestCase):
     def test_nul_byte_in_a_data_field_identifies_the_row_and_column(self):
         with self.assertRaisesRegex(ValueError, "Line 2: Student Name contains a NUL byte"):
             self.check(HEADER + RECORD.replace("Example Student", "Example\x00 Student"))
+
+    def test_ignores_six_empty_cells_left_by_a_spreadsheet(self):
+        blank_row = ',," ",,,\n'
+        self.assertEqual(self.check(HEADER + blank_row + RECORD + blank_row), 1)
+        with self.assertRaisesRegex(ValueError, "Add at least one student row"):
+            self.check(HEADER + blank_row)

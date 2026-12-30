@@ -34,7 +34,7 @@ def count_valid_rows(path: Path) -> int:
 
             count = 0
             for row in reader:
-                if not row:
+                if not row or (len(row) == len(COLUMNS) and not any(value.strip() for value in row)):
                     continue
                 if len(row) != len(COLUMNS):
                     raise ValueError(
