@@ -22,6 +22,8 @@ def count_valid_rows(path: Path) -> int:
         reader = csv.reader(file, strict=True)
         try:
             first_line = file.readline()
+            if "\x00" in first_line:
+                raise ValueError("Line 1 contains NUL bytes. Export the roster as UTF-8 CSV.")
             for separator, name in ((";", "semicolon"), ("\t", "tab")):
                 if tuple(next(csv.reader([first_line], delimiter=separator), ())) == COLUMNS:
                     raise ValueError(f"The header uses a {name} separator. Export the roster as comma-separated CSV.")
@@ -40,6 +42,8 @@ def count_valid_rows(path: Path) -> int:
                         "Put comma-separated CLOs inside double quotes."
                     )
                 for column, value in zip(COLUMNS, row):
+                    if "\x00" in value:
+                        raise ValueError(f"Line {reader.line_num}: {column} contains a NUL byte.")
                     if not value.strip():
                         raise ValueError(f"Line {reader.line_num}: {column} is blank.")
                 if any(not clo.strip() for clo in row[-1].split(",")):

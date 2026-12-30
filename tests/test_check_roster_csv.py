@@ -63,3 +63,12 @@ class RosterFormatTests(unittest.TestCase):
                 quoted_header = separator.join(f'"{column}"' for column in columns) + "\n"
                 with self.assertRaisesRegex(ValueError, f"uses a {name} separator"):
                     self.check(quoted_header)
+
+    def test_utf16_header_without_bom_recommends_utf8(self):
+        self.path.write_bytes((HEADER + RECORD).encode("utf-16-le"))
+        with self.assertRaisesRegex(ValueError, "Line 1 contains NUL bytes"):
+            count_valid_rows(self.path)
+
+    def test_nul_byte_in_a_data_field_identifies_the_row_and_column(self):
+        with self.assertRaisesRegex(ValueError, "Line 2: Student Name contains a NUL byte"):
+            self.check(HEADER + RECORD.replace("Example Student", "Example\x00 Student"))
